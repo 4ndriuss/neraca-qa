@@ -116,8 +116,13 @@ CREATE INDEX idx_xbrl ON xbrl_fakta(emiten, konsep, tahun_periode);
 _NAMA_PDF_CSV = re.compile(r"^pdf_([A-Z]{4})_(\d{4})_lk_cocok\.csv$")
 
 
-def koneksi(path: Path | str = Path("data/processed/neraca.db")) -> sqlite3.Connection:
+def koneksi(path: Path | str = Path("data/processed/neraca.db"), *, read_only: bool = False) -> sqlite3.Connection:
     """Buka database dengan baris sebagai ``sqlite3.Row`` (bisa diakses per nama kolom)."""
+    if read_only:
+        uri = f"file:{Path(path).resolve().as_posix()}?mode=ro"
+        con = sqlite3.connect(uri, uri=True)
+        con.row_factory = sqlite3.Row
+        return con
     con = sqlite3.connect(str(path))
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")

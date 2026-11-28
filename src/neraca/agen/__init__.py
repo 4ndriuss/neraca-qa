@@ -23,6 +23,7 @@ def buat_agen(
     batas_waktu: float = 120.0,
     penyedia: str = "groq",
     api_key: str | None = None,
+    read_only: bool = False,
 ) -> Agen:
     """Buat agen siap pakai untuk penyedia ``groq`` (bawaan) atau ``gemini``."""
     from neraca.alat import Alat
@@ -39,7 +40,7 @@ def buat_agen(
                 "(atau isi di sidebar demo). Key gratis: https://console.groq.com/keys"
             )
         return Agen(
-            Alat(db),
+            Alat(db, read_only=read_only),
             PenyediaGroq(model or MODEL_BAWAAN, api_key=kunci, percobaan=percobaan,
                          batas_waktu=batas_waktu),
             maks_langkah,
@@ -52,7 +53,7 @@ def buat_agen(
             raise RuntimeError("GEMINI_API_KEY belum diatur. Buat file .env berisi "
                                "GEMINI_API_KEY=... (lihat .env.example).")
         return Agen(
-            Alat(db),
+            Alat(db, read_only=read_only),
             PenyediaGemini(model or MODEL_BAWAAN, api_key=kunci, percobaan=percobaan,
                            batas_waktu=batas_waktu),
             maks_langkah,

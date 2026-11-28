@@ -122,6 +122,8 @@ class TesAmbilAngka(unittest.TestCase):
                                                                   "tahun": 2024}))
         self.assertIn("galat", self.alat.jalankan("ambil_angka", {"emiten": "BBCA", "pos": "laba",
                                                                   "tahun": 2024}))
+        self.assertIn("galat", self.alat.jalankan("ambil_angka", {"emiten": "BBCA", "pos": "total_aset",
+                                                                  "tahun": "bukan_angka"}))
         self.assertIn("galat", self.alat.jalankan("hapus_semua", {}))
 
 
@@ -152,12 +154,18 @@ class TesHitung(unittest.TestCase):
         self.assertIn("kurs", h["alasan"])
 
     def test_bandingkan_peringkat(self):
-        h = self.alat.bandingkan(["TLKM", "BBCA"], "laba_bersih_induk", 2024)
+        h = self.alat.bandingkan(["TLKM", "BBCA", "BBCA"], "laba_bersih_induk", 2024)
         self.assertEqual([p["emiten"] for p in h["peringkat"]], ["BBCA", "TLKM"])
+        self.assertIn("galat", self.alat.jalankan(
+            "bandingkan", {"emiten": ["BBCA", "BBCA"], "ukuran": "laba_bersih_induk", "tahun": 2024}))
 
     def test_cari_baris(self):
         h = self.alat.cari_baris("UNVR", "pemasaran")
         self.assertEqual((h["jumlah"], h["baris"][0]["sumber"]), (1, "Laporan keuangan 2024, hal. 7"))
+        # Wildcard LIKE harus di-escape (tanda % tidak boleh cocok ke semua baris)
+        self.assertEqual(self.alat.cari_baris("UNVR", "%")["jumlah"], 0)
+        # Batas negatif di-clamp minimal 1 (tidak menjadi LIMIT -1 tak terbatas)
+        self.assertEqual(self.alat.cari_baris("UNVR", "beban", batas=-1)["jumlah"], 1)
 
 
 class TesPenilaian(unittest.TestCase):

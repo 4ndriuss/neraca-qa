@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neraca QA — Laporan Keuangan Emiten BEI</title>
+  <meta name="description" content="Tanya-jawab dan kalkulator laporan keuangan emiten BEI dengan perhitungan Decimal terverifikasi dan sitasi halaman PDF.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigasi -->
+    <aside class="sidebar" id="sidebar" aria-label="Bilah samping">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M3 20H21M6 16V10M12 16V6M18 16V12" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <span class="brand-title">Neraca QA</span>
+            <span class="brand-sub">Laporan Keuangan BEI</span>
+          </div>
+          <button type="button" class="icon-btn mobile-close" id="close-sidebar" aria-label="Tutup menu navigasi">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="main-nav" aria-label="Menu utama">
+          <button type="button" class="nav-item" data-view="chat" aria-current="page">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Tanya Agen AI</span>
+          </button>
+          <button type="button" class="nav-item" data-view="kalkulator">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="2" width="16" height="20" rx="2" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8 6h8M8 12h2M14 12h2M8 16h2M14 16h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span>Kalkulator &amp; Rasio</span>
+          </button>
+          <button type="button" class="nav-item" data-view="bandingkan">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Bandingkan &amp; Evaluasi</span>
+          </button>
+        </nav>
+
+        <section class="groq-panel" aria-label="Pengaturan Groq">
+          <div class="groq-status-row">
+            <span class="status-dot" id="groq-dot" aria-hidden="true"></span>
+            <span class="groq-status-label" id="groq-status-text">Memeriksa Groq API...</span>
+          </div>
+
+          <label class="field-label" for="groq-model">Model Groq</label>
+          <select id="groq-model" class="control-select mono-sm"></select>
+
+          <details class="key-details">
+            <summary>Override GROQ_API_KEY</summary>
+            <div class="key-details-body">
+              <label class="sr-only" for="groq-key-input">API key Groq sementara</label>
+              <input id="groq-key-input" type="password" class="control-input mono-sm" placeholder="gsk_... (hanya sesi ini)" autocomplete="off">
+              <p class="field-hint">Kosongkan bila <code>GROQ_API_KEY</code> sudah diatur di <code>.env</code>.</p>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <footer class="sidebar-footer">
+        <a class="docs-link" href="/docs" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 2v6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Dokumentasi REST API (/docs)</span>
+        </a>
+        <p class="disclaimer">Untuk edukasi &amp; portofolio. Jawaban bukan saran investasi.</p>
+      </footer>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <!-- Area Konten Utama -->
+    <div class="main-column">
+      <header class="top-header">
+        <div class="header-left">
+          <button type="button" class="icon-btn mobile-menu" id="open-sidebar" aria-label="Buka menu navigasi" aria-controls="sidebar" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="page-title">Tanya Agen Laporan Keuangan</h1>
+            <p class="page-subtitle" id="page-subtitle">LLM memilih alat &amp; menyusun kalimat; seluruh angka dihitung kode Python (Decimal).</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span class="meta-pill" id="coverage-pill">12 Emiten · 2021–2025</span>
+          <button type="button" class="btn-primary" id="header-action-btn">Chat Baru</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="content-area">
+        <!-- VIEW 1: TANYA AGEN AI -->
+        <section id="view-chat" class="view-section" aria-labelledby="page-title">
+          <div class="chat-feed" id="chat-feed" aria-live="polite">
+            <div class="empty-chat" id="chat-empty">
+              <h2>Mulai bertanya atas laporan keuangan audit BEI</h2>
+              <p class="prose">
+                Setiap jawaban mengambil angka langsung dari <code>neraca.db</code> melalui alat deterministik,
+                dilengkapi nomor halaman PDF atau file XBRL serta jejak pemanggilan alat.
+              </p>
+              <div class="starter-grid" id="starter-grid"></div>
+            </div>
+          </div>
+
+          <form class="composer-bar" id="chat-form" novalidate>
+            <div class="quick-chips" id="quick-chips" aria-label="Contoh pertanyaan cepat"></div>
+            <div class="composer-row">
+              <label class="sr-only" for="chat-input">Pertanyaan laporan keuangan</label>
+              <textarea
+                id="chat-input"
+                class="chat-textarea"
+                rows="1"
+                required
+                minlength="2"
+                maxlength="600"
+                placeholder="Tanyakan angka, pertumbuhan, rasio, atau perbandingan emiten BEI..."
+              ></textarea>
+              <button type="submit" class="btn-primary btn-send" id="chat-submit">
+                <span>Kirim</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- VIEW 2: KALKULATOR & RASIO (TANPA LLM) -->
+        <section id="view-kalkulator" class="view-section" hidden>
+          <div class="calc-tabs">
+            <div class="tablist-scroll" role="tablist" focusgroup="tablist nomemory" aria-label="Mode kalkulator">
+              <button type="button" role="tab" id="tab-rasio" aria-selected="true" focusgroupstart data-panel="panel-rasio">Rasio Keuangan</button>
+              <button type="button" role="tab" id="tab-angka" aria-selected="false" data-panel="panel-angka">Ambil Angka</button>
+              <button type="button" role="tab" id="tab-pertumbuhan" aria-selected="false" data-panel="panel-pertumbuhan">Pertumbuhan YoY</button>
+              <button type="button" role="tab" id="tab-cari" aria-selected="false" data-panel="panel-cari">Cari Baris PDF</button>
+            </div>
+
+            <!-- Panel: Rasio Keuangan -->
+            <div id="panel-rasio" role="tabpanel" aria-labelledby="tab-rasio" class="calc-panel">
+              <div class="panel-inner">
+                <form class="filter-bar" id="form-rasio">
+                  <div class="field-group">
+                    <label class="field-label" for="rs-emiten">Emiten</label>
+                    <select id="rs-emiten" class="control-select"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="rs-nama">Jenis Rasio</label>
+                    <select id="rs-nama" class="control-select"></select>
+                  </div>
+                  <div class="field-group field-narrow">
+                    <label class="field-label" for="rs-tahun">Tahun Buku</label>
+                    <select id="rs-tahun" class="control-select">
+                      <option value="2025">2025</option>
+                      <option value="2024" selected>2024</option>
+                      <option value="2023">2023</option>
+                      <option value="2022">2022</option>
+                    </select>
+                  </div>
+                  <div class="field-group field-narrow">
+                    <label class="field-label" for="rs-tl">Laporan Sumber</label>
+                    <select id="rs-tl" class="control-select">
+                      <option value="">Bawaan</option>
+                      <option value="2025">2025</option>
+                      <option value="2024">2024</option>
+                      <option value="2023">2023</option>
+                      <option value="2022">2022</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn-primary">Hitung</button>
+                </form>
+                <div id="out-rasio" class="result-slot" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <!-- Panel: Ambil Angka -->
+            <div id="panel-angka" role="tabpanel" aria-labelledby="tab-angka" class="calc-panel" hidden="until-found">
+              <div class="panel-inner">
+                <form class="filter-bar" id="form-angka">
+                  <div class="field-group">
+                    <label class="field-label" for="aa-emiten">Emiten</label>
+                    <select id="aa-emiten" class="control-select"></select>
+                  </div>
+                  <div class="field-group field-wide">
+                    <label class="field-label" for="aa-pos">Pos Standar</label>
+                    <select id="aa-pos" class="control-select"></select>
+                  </div>
+                  <div class="field-group field-narrow">
+                    <label class="field-label" for="aa-tahun">Tahun Buku</label>
+                    <select id="aa-tahun" class="control-select">
+                      <option value="2025">2025</option>
+                      <option value="2024" selected>2024</option>
+                      <option value="2023">2023</option>
+                      <option value="2022">2022</option>
+                      <option value="2021">2021</option>
+                    </select>
+                  </div>
+                  <div class="field-group field-narrow">
+                    <label class="field-label" for="aa-tl">Laporan Sumber</label>
+                    <select id="aa-tl" class="control-select">
+                      <option value="">Bawaan</option>
+                      <option value="2025">2025</option>
+                      <option value="2024">2024</option>
+                      <option value="2023">2023</option>
+                      <option value="2022">2022</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn-primary">Ambil</button>
+                </form>
+                <div id="out-angka" class="result-slot" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <!-- Panel: Pertumbuhan YoY -->
+            <div id="panel-pertumbuhan" role="tabpanel" aria-labelledby="tab-pertumbuhan" class="calc-panel" hidden="until-found">
+              <div class="panel-inner">
+                <form class="filter-bar" id="form-pertumbuhan">
+                  <div class="field-group">
+                    <label class="field-label" for="pt-emiten">Emiten</label>
+                    <select id="pt-emiten" class="control-select"></select>
+                  </div>
+                  <div class="field-group field-wide">
+                    <label class="field-label" for="pt-pos">Pos Standar</label>
+                    <select id="pt-pos" class="control-select"></select>
+                  </div>
+                  <div class="field-group field-narrow">
+                    <label class="field-label" for="pt-awal">Tahun Awal</label>
+                    <select id="pt-awal" class="control-select">
+                      <option value="2021">2021</option>
+                      <option value="2022">2022</option>
+                      <option value="2023" selected>2023</option>
+                      <option value="2024">2024</option>
+                    </select>
+                  </div>
+                  <div class="field-group field-narrow">
+                    <label class="field-label" for="pt-akhir">Tahun Akhir</label>
+                    <select id="pt-akhir" class="control-select">
+                      <option value="2022">2022</option>
+                      <option value="2023">2023</option>
+                      <option value="2024" selected>2024</option>
+                      <option value="2025">2025</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn-primary">Hitung</button>
+                </form>
+                <div id="out-pertumbuhan" class="result-slot" aria-live="polite"></div>
+              </div>
+            </div>
+
+            <!-- Panel: Cari Baris PDF -->
+            <div id="panel-cari" role="tabpanel" aria-labelledby="tab-cari" class="calc-panel" hidden="until-found">
+              <div class="panel-inner">
+                <form class="filter-bar" id="form-cari">
+                  <div class="field-group">
+                    <label class="field-label" for="cb-emiten">Emiten</label>
+                    <select id="cb-emiten" class="control-select"></select>
+                  </div>
+                  <div class="field-group field-wide">
+                    <label class="field-label" for="cb-kata">Kata Kunci Label PDF</label>
+                    <input id="cb-kata" type="text" class="control-input" value="kas" required minlength="1" placeholder="contoh: kas, pajak, dividen, royalti">
+                  </div>
+                  <div class="field-group field-narrow">
+                    <label class="field-label" for="cb-tahun">Tahun</label>
+                    <select id="cb-tahun" class="control-select">
+                      <option value="">Semua</option>
+                      <option value="2024" selected>2024</option>
+                      <option value="2023">2023</option>
+                      <option value="2022">2022</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn-primary">Cari</button>
+                </form>
+                <div id="out-cari" class="result-slot" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: BANDINGKAN & EVALUASI -->
+        <section id="view-bandingkan" class="view-section" hidden>
+          <form class="surface-box compare-controls" id="form-bandingkan">
+            <fieldset class="ticker-fieldset">
+              <legend class="field-label">Pilih minimal 2 emiten</legend>
+              <div class="ticker-list" id="bd-tickers"></div>
+            </fieldset>
+            <div class="compare-options">
+              <div class="field-group">
+                <label class="field-label" for="bd-ukuran">Pos atau Rasio</label>
+                <select id="bd-ukuran" class="control-select"></select>
+              </div>
+              <div class="field-group field-narrow">
+                <label class="field-label" for="bd-tahun">Tahun</label>
+                <select id="bd-tahun" class="control-select">
+                  <option value="2025">2025</option>
+                  <option value="2024" selected>2024</option>
+                  <option value="2023">2023</option>
+                  <option value="2022">2022</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-primary">Bandingkan</button>
+            </div>
+          </form>
+
+          <div id="out-bandingkan" class="result-slot" aria-live="polite"></div>
+
+          <section class="quality-section" aria-labelledby="quality-heading">
+            <h2 id="quality-heading" class="section-heading">Kualitas Pipeline &amp; Cakupan Data</h2>
+            <div class="stat-strip">
+              <article class="stat-item">
+                <span class="stat-label">Cakupan Database</span>
+                <strong class="stat-value mono" id="stat-emiten">12 Emiten</strong>
+                <span class="stat-sub">48 XBRL (2022–2025) &amp; PDF Audit</span>
+              </article>
+              <article class="stat-item">
+                <span class="stat-label">Verifikasi Ekstraksi PDF</span>
+                <strong class="stat-value mono accent">95,1%</strong>
+                <span class="stat-sub">3.483 angka (89,7% XBRL + 5,4% internal)</span>
+              </article>
+              <article class="stat-item">
+                <span class="stat-label">Presisi Normalisasi Akun</span>
+                <strong class="stat-value mono accent">99,7%</strong>
+                <span class="stat-sub">652/654 cocok XBRL · 36 pos standar</span>
+              </article>
+              <article class="stat-item">
+                <span class="stat-label">Set Uji (Rencana)</span>
+                <strong class="stat-value mono positive">33 / 33</strong>
+                <span class="stat-sub">100% lulus kunci XBRL independen</span>
+              </article>
+            </div>
+
+            <div class="surface-box table-section">
+              <div class="table-head-row">
+                <h3 id="emiten-table-caption" class="card-title">Daftar Emiten di Database</h3>
+                <span class="badge-verified">SQLite Read-Only</span>
+              </div>
+              <div tabindex="0" role="region" aria-labelledby="emiten-table-caption" class="table-wrapper">
+                <table class="data-table emiten-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Kode</th>
+                      <th scope="col">Nama Emiten</th>
+                      <th scope="col">Sektor</th>
+                      <th scope="col">Mata Uang</th>
+                      <th scope="col">XBRL</th>
+                      <th scope="col">PDF Audit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="emiten-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <details class="eval-details">
+              <summary>Lihat laporan evaluasi lengkap (<code>eval/hasil/ringkasan.md</code>)</summary>
+              <pre class="eval-pre" id="eval-markdown"></pre>
+            </details>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

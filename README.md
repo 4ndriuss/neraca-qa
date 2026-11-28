@@ -15,7 +15,7 @@
   - [1. Persiapan lingkungan](#1-persiapan-lingkungan)
   - [2. Mengumpulkan data dari IDX](#2-mengumpulkan-data-dari-idx)
   - [3. Menjalankan pipeline data](#3-menjalankan-pipeline-data)
-  - [4. Demo web interaktif (Streamlit)](#4-demo-web-interaktif-streamlit)
+  - [4. Aplikasi web interaktif & REST API (FastAPI)](#4-aplikasi-web-interaktif--rest-api-fastapi)
   - [5. Tanya-jawab lewat CLI (`neraca-tanya`)](#5-tanya-jawab-lewat-cli-neraca-tanya)
   - [6. Menjalankan evaluasi (`neraca-uji`)](#6-menjalankan-evaluasi-neraca-uji)
   - [7. Pemakaian langsung dari Python](#7-pemakaian-langsung-dari-python)
@@ -72,7 +72,7 @@ Prinsip kunci proyek ini adalah **LLM tidak boleh berhitung sendiri**. LLM hanya
 - **Normalisasi ke 36 pos standar (`neraca-akun`)** — memetakan beragam label antaremiten ke 36 kode pos seragam (`total_aset`, `laba_bersih_induk`, `arus_kas_operasi`, dst.) berdasarkan jenis laporan, label, dan judul induknya.
 - **Database SQLite (`neraca-db`)** — menyimpan angka sebagai teks desimal tanpa galat *floating point* dengan SQL standar.
 - **Agen LLM *provider-agnostic*** — mendukung **Groq** (bawaan, tanpa SDK tambahan, model bawaan `qwen/qwen3.8-27b`) dan **Gemini** (`google-genai`), lengkap dengan keluaran terstruktur lewat alat `jawab_akhir`.
-- **Demo web Streamlit** — antarmuka 3 tab: **Tanya Agen LLM (Groq)**, **Kalkulator & Eksplorasi (tanpa LLM)**, serta **Cakupan Data & Evaluasi**.
+- **Aplikasi web & REST API (FastAPI)** — antarmuka web modern (HTML/CSS/JS tanpa Node.js) dengan 3 tampilan (**Tanya Agen AI**, **Kalkulator & Rasio tanpa LLM**, **Bandingkan & Evaluasi**) serta dokumentasi OpenAPI otomatis di `/docs`.
 
 ---
 
@@ -86,13 +86,13 @@ Membutuhkan **Python 3.10+**. Buat virtual environment khusus di `.venv/` lalu p
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install -e ".[demo]"
+.venv\Scripts\python -m pip install -e ".[web]"
 ```
 
 Pilihan grup dependensi di [`pyproject.toml`](pyproject.toml):
 - `pip install -e .` — pipeline data, database, alat, evaluasi, dan agen **Groq** (tanpa SDK tambahan).
-- `pip install -e ".[demo]"` — menambahkan **Streamlit** untuk demo web.
-- `pip install -e ".[gemini,demo]"` — menambahkan SDK `google-genai` bila ingin memakai adaptor Gemini juga.
+- `pip install -e ".[web]"` — menambahkan **FastAPI** & **Uvicorn** untuk aplikasi web modern dan REST API.
+- `pip install -e ".[gemini,web]"` — menambahkan SDK `google-genai` bila ingin memakai adaptor Gemini juga.
 
 Salin `.env.example` menjadi `.env` lalu isi API key:
 
@@ -141,16 +141,16 @@ Jalankan berurutan dari data mentah di `data/raw/` untuk membangun `data/process
 .venv\Scripts\neraca-db
 ```
 
-### 4. Demo web interaktif (Streamlit)
+### 4. Aplikasi web interaktif & REST API (FastAPI)
 
 ```powershell
-.venv\Scripts\streamlit run app/streamlit_app.py
+.venv\Scripts\neraca-web
 ```
 
-Buka `http://localhost:8501` di browser. Aplikasi menyediakan tiga tab:
-- **Tanya Agen LLM**: chat memakai **Groq** (bawaan `qwen/qwen3.8-27b`, juga tersedia `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, atau model kustom), contoh pertanyaan cepat, ringkasan nilai terstruktur, dan panel **Jejak pemanggilan alat**. `GROQ_API_KEY` bisa dibaca dari `.env` atau dimasukkan sementara di sidebar.
-- **Kalkulator & Eksplorasi (Tanpa LLM)**: akses langsung ke `ambil_angka`, `pertumbuhan`, `rasio`, `bandingkan` (tabel + grafik batang), dan `cari_baris` — langsung bekerja tanpa API key.
-- **Cakupan & Evaluasi**: daftar 12 emiten (sektor, mata uang, tahun XBRL/PDF) dan ringkasan hasil evaluasi dari [`eval/hasil/ringkasan.md`](eval/hasil/ringkasan.md).
+Buka `http://127.0.0.1:8000` di browser (dan `http://127.0.0.1:8000/docs` untuk Swagger OpenAPI). Aplikasi menyediakan tiga tampilan:
+- **Tanya Agen AI**: chat memakai **Groq** (bawaan `qwen/qwen3.8-27b`, juga tersedia `openai/gpt-oss-120b` dan `openai/gpt-oss-20b`), tombol contoh pertanyaan cepat, penanda tipe/nilai terstruktur, serta `<details>` **Jejak pemanggilan alat**. `GROQ_API_KEY` dibaca dari `.env` atau dapat di-*override* sementara di sidebar.
+- **Kalkulator & Rasio (Tanpa LLM)**: memanggil REST API deterministik (`/api/rasio`, `/api/angka`, `/api/pertumbuhan`, `/api/cari`) secara langsung — tetap bekerja penuh tanpa API key.
+- **Bandingkan & Evaluasi**: perbandingan emiten (grafik batang + tabel sitasi responsif), daftar 12 emiten di `neraca.db`, dan ringkasan evaluasi dari [`eval/hasil/ringkasan.md`](eval/hasil/ringkasan.md).
 
 ### 5. Tanya-jawab lewat CLI (`neraca-tanya`)
 
@@ -207,7 +207,7 @@ print(alat.cari_baris("UNVR", "royalti", tahun=2024))
 
 ### 8. Menjalankan tes unit
 
-Seluruh tes unit (termasuk LLM tiruan dan uji *headless* Streamlit tanpa koneksi jaringan/API):
+Seluruh tes unit (termasuk LLM tiruan dan uji REST API & aset web FastAPI tanpa koneksi jaringan/API):
 
 ```powershell
 .venv\Scripts\python -m unittest discover -s tests
@@ -265,8 +265,6 @@ Perilaku yang sengaja dirancang dari temuan data nyata:
 
 ```text
 neraca-qa/
-├── app/
-│   └── streamlit_app.py        # demo web interaktif (chat Groq + kalkulator tanpa LLM)
 ├── data/
 │   ├── raw/                    # zip inlineXBRL dan PDF audit IDX (diabaikan git)
 │   └── processed/              # hasil CSV olahan & neraca.db (diabaikan git)
@@ -290,6 +288,10 @@ neraca-qa/
 │   │   └── xbrl.py             # parser inline XBRL IDX + cek konsistensi
 │   ├── normalisasi/
 │   │   └── akun.py             # pemetaan label PDF -> 36 pos standar
+│   ├── web/
+│   │   ├── __init__.py         # CLI neraca-web (Uvicorn)
+│   │   ├── app.py              # REST API FastAPI & static server
+│   │   └── static/             # frontend HTML/CSS/JS modern (tanpa Node.js)
 │   ├── alat.py                 # 7 fungsi tool calling (Decimal) + JSON Schema
 │   └── db.py                   # pembangun database SQLite neraca.db
 ├── tests/
@@ -299,7 +301,7 @@ neraca-qa/
 │   ├── test_db.py              # tes pembangun database
 │   ├── test_alat.py            # tes alat dan penilaian
 │   ├── test_agen.py            # tes agen (LLM tiruan, Groq, Gemini)
-│   └── test_app.py             # tes demo Streamlit (headless)
+│   └── test_app.py             # tes REST API & aset web FastAPI
 ├── .env.example
 ├── pyproject.toml
 └── README.md

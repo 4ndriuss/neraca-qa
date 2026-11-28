@@ -17,9 +17,10 @@ dependencies = [
 gemini = [
     "google-genai>=2.33",
 ]
-# Demo Streamlit: pip install -e ".[gemini,demo]"
-demo = [
-    "streamlit>=1.50",
+# Antarmuka web & REST API: pip install -e ".[web]"
+web = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
 ]
 
 [project.scripts]
@@ -30,6 +31,10 @@ neraca-akun = "neraca.normalisasi.akun:main"
 neraca-db = "neraca.db:main"
 neraca-uji = "neraca.evaluasi.pertanyaan:main"
 neraca-tanya = "neraca.agen:main"
+neraca-web = "neraca.web:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"neraca.web" = ["static/*"]

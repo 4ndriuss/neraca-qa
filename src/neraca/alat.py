@@ -92,8 +92,13 @@ class _Angka:
 class Alat:
     """Kumpulan alat di atas database ``neraca.db``."""
 
-    def __init__(self, db: Path | str | sqlite3.Connection = Path("data/processed/neraca.db")):
-        self.con = db if isinstance(db, sqlite3.Connection) else koneksi(db)
+    def __init__(
+        self,
+        db: Path | str | sqlite3.Connection = Path("data/processed/neraca.db"),
+        *,
+        read_only: bool = False,
+    ):
+        self.con = db if isinstance(db, sqlite3.Connection) else koneksi(db, read_only=read_only)
         self.emiten = {r["kode"]: dict(r) for r in self.con.execute("SELECT * FROM emiten")}
         self.laporan = {(r["emiten"], r["tahun_laporan"]): dict(r)
                         for r in self.con.execute("SELECT * FROM laporan")}
@@ -282,9 +287,11 @@ class Alat:
     def bandingkan(self, emiten: list[str], ukuran: str, tahun: int,
                    tahun_laporan: int | None = None) -> dict[str, Any]:
         """Urutkan beberapa emiten menurut satu pos standar atau rasio, dari terbesar."""
-        kode = [self._kode(e) for e in emiten]
+        kode = list(dict.fromkeys(self._kode(e) for e in emiten))
         if len(kode) < 2:
-            raise GalatAlat("bandingkan butuh minimal dua emiten")
+            raise GalatAlat("bandingkan butuh minimal dua emiten berbeda")
+        if len(kode) > 20:
+            raise GalatAlat("bandingkan maksimal 20 emiten dalam satu permintaan")
         if ukuran in RASIO:
             hasil = [self.rasio(e, ukuran, tahun, tahun_laporan) for e in kode]
         else:
@@ -310,9 +317,11 @@ class Alat:
                    tahun_laporan: int | None = None, batas: int = 10) -> dict[str, Any]:
         """Cari baris PDF yang labelnya memuat ``kata`` (untuk pos di luar 36 pos standar)."""
         emiten = self._kode(emiten)
+        batas_aman = max(1, min(int(batas), 100))
+        pola = kata.lower().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         sql = ("SELECT halaman, laporan, induk, label, tahun, nilai, mata_uang, status_verifikasi, "
-               "tahun_laporan FROM baris_pdf WHERE emiten=? AND LOWER(label) LIKE ?")
-        param: list[Any] = [emiten, f"%{kata.lower()}%"]
+               "tahun_laporan FROM baris_pdf WHERE emiten=? AND LOWER(label) LIKE ? ESCAPE '\\'")
+        param: list[Any] = [emiten, f"%{pola}%"]
         if tahun is not None:
             sql += " AND tahun=?"
             param.append(int(tahun))
@@ -320,7 +329,7 @@ class Alat:
             sql += " AND tahun_laporan=?"
             param.append(int(tahun_laporan))
         sql += " ORDER BY tahun_laporan DESC, halaman, urutan LIMIT ?"
-        param.append(int(batas))
+        param.append(batas_aman)
         baris = [{"label": r["label"], "induk": r["induk"], "laporan": r["laporan"], "tahun": r["tahun"],
                   "nilai": r["nilai"], "nilai_teks": format_nilai(Decimal(r["nilai"]), r["mata_uang"]),
                   "sumber": f"Laporan keuangan {r['tahun_laporan']}, hal. {r['halaman']}",
@@ -337,7 +346,7 @@ class Alat:
             return {"galat": f"alat {nama!r} tidak dikenal"}
         try:
             return fungsi(**argumen)
-        except (GalatAlat, TypeError, InvalidOperation) as exc:
+        except (GalatAlat, ValueError, TypeError, InvalidOperation) as exc:
             return {"galat": str(exc)}
 
 
