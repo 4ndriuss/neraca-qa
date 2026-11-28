@@ -17,3 +17,6 @@ venv/
 .env.*
 !.env.example
 *.db
+# Sertakan neraca.db (3,7 MB, data publik BEI) agar siap deploy langsung ke Vercel
+!data/processed/neraca.db
+.vercel/

@@ -103,6 +103,12 @@ def buat_app(
     if allowed_hosts is None:
         ekstra = [h.strip() for h in os.environ.get("NERACA_ALLOWED_HOSTS", "").split(",") if h.strip()]
         hosts = [*_HOST_BAWAAN, *ekstra]
+        if os.environ.get("VERCEL"):
+            hosts.append("*.vercel.app")
+            for env_host in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+                val = os.environ.get(env_host, "").strip()
+                if val:
+                    hosts.append(val)
     else:
         hosts = list(allowed_hosts)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)

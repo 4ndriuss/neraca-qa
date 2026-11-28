@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "includeFiles": "{data/processed/neraca.db,eval/hasil/ringkasan.md,src/neraca/web/static/**}",
+      "excludeFiles": "{tests/**,data/raw/**}"
+    }
+  }
+}
